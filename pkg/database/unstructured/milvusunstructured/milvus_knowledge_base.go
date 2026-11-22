@@ -89,9 +89,8 @@ func GetKnowledgeBaseSchema(
 
 // MilvusKnowledgeBase defines the knowledge base for milvus
 type MilvusKnowledgeBase struct {
-	client               *milvusclient.Client
-	databaseName         string
-	publicCollectionName string
+	client         *milvusclient.Client
+	collectionName string
 }
 
 // NewMilvusKnowledgeBase creates new milvus knowledgebase
@@ -99,42 +98,7 @@ func NewMilvusKnowledgeBase(
 	ctx context.Context,
 	client *milvusclient.Client,
 ) (*MilvusKnowledgeBase, error) {
-	databaseName := "knowledge_base"
-	publicCollectionName := "public_collection"
-	databaseNames, err := client.ListDatabase(
-		ctx,
-		milvusclient.NewListDatabaseOption(),
-	)
-	if err != nil {
-		return nil, err
-	}
-	isDatabaseExists := operations.InSlice(
-		databaseName,
-		databaseNames,
-		func(a string, b string) bool {
-			return a == b
-		},
-	)
-	if !isDatabaseExists {
-		err := client.CreateDatabase(
-			ctx,
-			milvusclient.NewCreateDatabaseOption(
-				databaseName,
-			),
-		)
-		if err != nil {
-			return nil, err
-		}
-	}
-	err = client.UseDatabase(
-		ctx,
-		milvusclient.NewUseDatabaseOption(
-			databaseName,
-		),
-	)
-	if err != nil {
-		return nil, err
-	}
+	publicCollectionName := "knowledge_collection"
 	collections, err := client.ListCollections(
 		ctx,
 		milvusclient.NewListCollectionOption(),
@@ -145,9 +109,7 @@ func NewMilvusKnowledgeBase(
 	collectionExists := operations.InSlice(
 		publicCollectionName,
 		collections,
-		func(a string, b string) bool {
-			return a == b
-		},
+		operations.GetStringSameFunc(),
 	)
 	if !collectionExists {
 		_, schema, indexOption := GetKnowledgeBaseSchema(
@@ -167,9 +129,8 @@ func NewMilvusKnowledgeBase(
 		}
 	}
 	return &MilvusKnowledgeBase{
-		client:               client,
-		databaseName:         databaseName,
-		publicCollectionName: publicCollectionName,
+		client:         client,
+		collectionName: publicCollectionName,
 	}, nil
 }
 

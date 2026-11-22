@@ -11,8 +11,11 @@ import (
 type UnstructuredDB interface {
 	Connect(
 		ctx context.Context,
+		configs any,
 	) error
-	CreateMemoryDB() MemoryDB
+	CreateMemoryDB(
+		ctx context.Context,
+	) (MemoryDB, error)
 	CreateKnowledgeDB(
 		ctx context.Context,
 	) (KnowledgeDB, error)

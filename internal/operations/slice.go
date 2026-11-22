@@ -1,5 +1,12 @@
 package operations
 
+// GetStringSameFunc gets the function for judging the string
+func GetStringSameFunc() func(string, string) bool {
+	return func(b string, a string) bool {
+		return a == b
+	}
+}
+
 // InSlice checks if certain element is inside a slice
 func InSlice[T any](
 	element T,

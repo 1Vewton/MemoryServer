@@ -35,9 +35,7 @@ func TestInSlice(t *testing.T) {
 	elementExists2 := InSlice(
 		testElement2,
 		testSlice2,
-		func(b string, a string) bool {
-			return a == b
-		},
+		GetStringSameFunc(),
 	)
 	if elementExists2 {
 		t.Fatalf(
