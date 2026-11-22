@@ -9,10 +9,13 @@ import (
 
 // UnstructuredDB defines the connection for unstructured db
 type UnstructuredDB interface {
-	New(
+	Connect(
 		ctx context.Context,
-		databaseURL string,
 	) error
+	CreateMemoryDB() MemoryDB
+	CreateKnowledgeDB(
+		ctx context.Context,
+	) (KnowledgeDB, error)
 	Close(
 		ctx context.Context,
 	) error

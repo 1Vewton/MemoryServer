@@ -8,9 +8,8 @@ import (
 
 // UserProfileDB defines the interface for storing user profile
 type UserProfileDB interface {
-	New(
+	Connect(
 		ctx context.Context,
-		databaseURL string,
 	) error
 	NewUserProfile(
 		ctx context.Context,
