@@ -44,3 +44,33 @@ func TestInSlice(t *testing.T) {
 		)
 	}
 }
+
+// TestSliceConvertion tests the converting of slices
+func TestSliceConvertion(t *testing.T) {
+	t.Parallel()
+	data := []int{1, 1, 4, 5, 1, 4}
+	expectedData := []float64{1.0, 1.0, 4.0, 5.0, 1.0, 4.0}
+	convertedData := ConvertSlice(
+		data,
+		func(a int) float64 {
+			return float64(a)
+		},
+	)
+	if len(convertedData) != len(expectedData) {
+		t.Fatalf(
+			"expected length of the data to be %d, got %d",
+			len(expectedData),
+			len(convertedData),
+		)
+	}
+	for i, singleElement := range convertedData {
+		if expectedData[i] != singleElement {
+			t.Fatalf(
+				"on part %d, the data %f is different to expected data %f",
+				i,
+				singleElement,
+				expectedData[i],
+			)
+		}
+	}
+}

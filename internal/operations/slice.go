@@ -20,3 +20,15 @@ func InSlice[T any](
 	}
 	return false
 }
+
+// ConvertSlice converts type of elements in slice
+func ConvertSlice[T any, O any](
+	originalList []O,
+	convertFunc func(O) T,
+) []T {
+	result := []T{}
+	for _, originalData := range originalList {
+		result = append(result, convertFunc(originalData))
+	}
+	return result
+}

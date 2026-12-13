@@ -97,11 +97,26 @@ func NewMilvusMemoryBase(
 	if err != nil {
 		return nil, err
 	}
-	operations.InSlice(
+	collectionExists := operations.InSlice(
 		collectionName,
 		collections,
 		operations.GetStringSameFunc(),
 	)
+	if !collectionExists {
+		_, schema, _ := CreateMemoryBaseSchema(
+			collectionName,
+		)
+		err := client.CreateCollection(
+			ctx,
+			milvusclient.NewCreateCollectionOption(
+				collectionName,
+				schema,
+			),
+		)
+		if err != nil {
+			return nil, err
+		}
+	}
 	return &MilvusMemoryBase{
 		client:         client,
 		collectionName: collectionName,

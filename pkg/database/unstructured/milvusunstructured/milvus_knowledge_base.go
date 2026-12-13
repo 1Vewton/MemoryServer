@@ -112,7 +112,7 @@ func NewMilvusKnowledgeBase(
 		operations.GetStringSameFunc(),
 	)
 	if !collectionExists {
-		_, schema, indexOption := GetKnowledgeBaseSchema(
+		_, schema, indexOptions := GetKnowledgeBaseSchema(
 			publicCollectionName,
 		)
 		err := client.CreateCollection(
@@ -121,7 +121,7 @@ func NewMilvusKnowledgeBase(
 				publicCollectionName,
 				schema,
 			).WithIndexOptions(
-				indexOption...,
+				indexOptions...,
 			),
 		)
 		if err != nil {
