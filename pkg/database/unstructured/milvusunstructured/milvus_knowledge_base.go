@@ -2,9 +2,12 @@ package milvusunstructured
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	"github.com/1Vewton/MemoryServer/internal/operations"
 	"github.com/1Vewton/MemoryServer/pkg/knowledge"
+	"github.com/1Vewton/MemoryServer/pkg/tools"
 	"github.com/milvus-io/milvus/client/v3/entity"
 	"github.com/milvus-io/milvus/client/v3/index"
 	"github.com/milvus-io/milvus/client/v3/milvusclient"
@@ -87,6 +90,104 @@ func GetKnowledgeBaseSchema(
 	return "knowledge_id", schema, indexOptions
 }
 
+// InsertEntity inserts entity to the knowledge base
+func InsertEntity(
+	ctx context.Context,
+	client *milvusclient.Client,
+	partitionName string,
+	columnName string,
+	knowledgePieces []*knowledge.Piece,
+	embedder tools.Embedder,
+) error {
+	if knowledgePieces == nil {
+		return errors.New(
+			"you cannot give a nil knowledge list",
+		)
+	}
+	// Append datas
+	knowledgeIDs := []string{}
+	contents := []string{}
+	sourceURLs := []string{}
+	uploaderIDs := []string{}
+	baseIDs := []string{}
+	for i, piece := range knowledgePieces {
+		if piece == nil {
+			return fmt.Errorf(
+				"there is a nil in position %d",
+				i,
+			)
+		}
+		knowledgeIDs = append(
+			knowledgeIDs,
+			piece.KnowledgeID,
+		)
+		contents = append(
+			contents,
+			piece.Content,
+		)
+		sourceURLs = append(
+			sourceURLs,
+			piece.SourceURL,
+		)
+		uploaderIDs = append(
+			uploaderIDs,
+			piece.Uploader,
+		)
+		baseIDs = append(
+			baseIDs,
+			piece.BaseID,
+		)
+	}
+	// Embedd strings
+	embedResults, err := embedder.EmbedAll(
+		ctx,
+		contents,
+		1024,
+	)
+	if err != nil {
+		return err
+	}
+	denseVectors := [][]float32{}
+	for _, result := range embedResults {
+		denseVectors = append(
+			denseVectors,
+			result.Vector,
+		)
+	}
+	// Insert data
+	_, err = client.Insert(
+		ctx,
+		milvusclient.NewColumnBasedInsertOption(columnName).
+			WithPartition(partitionName).
+			WithVarcharColumn(
+				"knowledge_id",
+				knowledgeIDs,
+			).
+			WithVarcharColumn(
+				"content",
+				contents,
+			).
+			WithVarcharColumn(
+				"source_url",
+				sourceURLs,
+			).
+			WithVarcharColumn(
+				"uploader_id",
+				uploaderIDs,
+			).
+			WithVarcharColumn(
+				"base_id",
+				baseIDs,
+			).
+			WithFloatVectorColumn(
+				"text_dense",
+				1024,
+				denseVectors,
+			),
+	)
+	return err
+}
+
 // MilvusKnowledgeBase defines the knowledge base for milvus
 type MilvusKnowledgeBase struct {
 	client         *milvusclient.Client
@@ -137,7 +238,36 @@ func NewMilvusKnowledgeBase(
 // NewKnowledge creates new knowledge for milvus knowledge base
 func (knowledgeBase *MilvusKnowledgeBase) NewKnowledge(
 	ctx context.Context,
-	msg *knowledge.Piece,
+	knowledgePiece *knowledge.Piece,
+	embedder tools.Embedder,
 ) error {
-	return nil
+	pieces := []*knowledge.Piece{
+		knowledgePiece,
+	}
+	err := InsertEntity(
+		ctx,
+		knowledgeBase.client,
+		"public",
+		"quick_setup",
+		pieces,
+		embedder,
+	)
+	return err
+}
+
+// NewBatchOfKnowledge creates new batch of knowledge
+func (knowledgeBase *MilvusKnowledgeBase) NewMBatchOfKnowledge(
+	ctx context.Context,
+	knowledgeBatch []*knowledge.Piece,
+	embedder tools.Embedder,
+) error {
+	err := InsertEntity(
+		ctx,
+		knowledgeBase.client,
+		"public",
+		"quick_setup",
+		knowledgeBatch,
+		embedder,
+	)
+	return err
 }

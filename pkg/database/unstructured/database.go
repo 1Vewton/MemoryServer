@@ -5,6 +5,7 @@ import (
 
 	"github.com/1Vewton/MemoryServer/pkg/knowledge"
 	"github.com/1Vewton/MemoryServer/pkg/memory"
+	"github.com/1Vewton/MemoryServer/pkg/tools"
 )
 
 // UnstructuredDB defines the connection for unstructured db
@@ -36,6 +37,12 @@ type MemoryDB interface {
 type KnowledgeDB interface {
 	NewKnowledge(
 		ctx context.Context,
-		knowledge *knowledge.Piece,
+		knowledgePiece *knowledge.Piece,
+		embedder tools.Embedder,
+	) error
+	NewMBatchOfKnowledge(
+		ctx context.Context,
+		knowledgeBatch []*knowledge.Piece,
+		embedder tools.Embedder,
 	) error
 }
