@@ -47,7 +47,7 @@ func (sentence *FilterSentence) Generate() string {
 	if sentence == nil {
 		return ""
 	}
-	var convertVal string = ""
+	var convertVal string
 	converted, ok := sentence.Value.(string)
 	if ok {
 		convertVal = fmt.Sprintf(

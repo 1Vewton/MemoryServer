@@ -1,15 +1,23 @@
 package requester
 
-// MediaWikiRequester defines the requester to media wiki
-type MediaWikiRequester struct {
-	url string
+import (
+	"context"
+)
+
+// WikiTextResponse defines the response for wiki text
+type WikiTextResponse struct {
+	Content string
 }
 
-// NewMediaWikiRequester creates new requester for media wiki
-func NewMediaWikiRequester(
-	url string,
-) *MediaWikiRequester {
-	return &MediaWikiRequester{
-		url: url,
-	}
+// WikiReferencesResponse defines the response for wiki references
+type WikiReferencesResponse struct {
+	References []string
+}
+
+// MediaWikiRequester defines the requester to media wiki
+type MediaWikiRequester interface {
+	GetWikiTexts(
+		ctx context.Context,
+		topic string,
+	) (*WikiTextResponse, error)
 }
